@@ -1486,6 +1486,13 @@ body:has(#usedScreen.active) {
   }
 }
 </style>
+<style id="importarg-used-sold-ribbon">
+/* Franja VENDIDO sobre la foto de usados vendidos */
+#usedScreen .used-photo.is-sold{position:relative;overflow:hidden}
+#usedScreen .used-photo.is-sold img{filter:grayscale(55%) brightness(.9)}
+#usedScreen .used-sold-ribbon{position:absolute;z-index:5;top:50%;left:-30%;width:160%;transform:translateY(-50%) rotate(-18deg);background:#e11d2e;color:#fff;text-align:center;font-weight:900;font-size:clamp(13px,2.2vw,24px);letter-spacing:.3em;padding:.55em 0;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;text-indent:.3em}
+@media(max-width:600px){#usedScreen .used-sold-ribbon{font-size:11px;letter-spacing:.18em;padding:.5em 0}}
+</style>
 </head>
 
 
@@ -3484,10 +3491,12 @@ function usedAvailable(stock){
   return value.includes("EN STOCK") || value.includes("ULTIMA UNIDAD");
 }
 function usedHtml(v){return safe(String(v??""));}
-function usedImage(url){
+function usedImage(url,sold){
   const value=String(url||"").trim();
-  if(!/^https:\/\//i.test(value))return '<div class="used-photo">FOTO PRÓXIMAMENTE</div>';
-  return '<div class="used-photo"><img loading="lazy" decoding="async" alt="Foto del equipo usado" src="'+usedHtml(value)+'" onerror="this.parentElement.textContent=\'FOTO PRÓXIMAMENTE\'"></div>';
+  const ribbon=sold?'<span class="used-sold-ribbon" aria-hidden="true">VENDIDO</span>':'';
+  const cls=sold?'used-photo is-sold':'used-photo';
+  if(!/^https:\/\//i.test(value))return '<div class="'+cls+'">FOTO PRÓXIMAMENTE'+ribbon+'</div>';
+  return '<div class="'+cls+'">'+ribbon+'<img loading="lazy" decoding="async" alt="Foto del equipo usado" src="'+usedHtml(value)+'" onerror="this.parentElement.textContent=\'FOTO PRÓXIMAMENTE\'"></div>';
 }
 function renderUsed(){
   const filters=document.getElementById('usedFilters');
@@ -3508,7 +3517,7 @@ function renderUsed(){
     const share='https://wa.me/?text='+encodeURIComponent('ImportArg\n'+label+'\nUSADO'+(p.battery?' · Batería '+p.battery+'%':'')+(p.condition?' · '+p.condition:'')+'\nPrecio: '+price+'\n'+p.stock+'\n'+SITE_URL);
     const mediaCount=p.photos.length+(p.video?1:0);
     const gallery=mediaCount?'<button type="button" class="used-gallery-btn" title="Ver fotos y videos" aria-label="Ver fotos y videos" data-used-gallery="'+usedHtml(p.id)+'">VER FOTOS'+(p.video?' Y VIDEO':'')+' ('+mediaCount+')</button>':'';
-    return '<article class="used-card">'+usedImage(p.photos[0])+'<div class="used-body">'+
+    return '<article class="used-card">'+usedImage(p.photos[0],usedNorm(p.stock).includes('VENDID'))+'<div class="used-body">'+
       '<div class="used-card-kicker"><span class="catalog-condition catalog-condition-used">USADO</span><span>EQUIPO REVISADO</span></div>'+
       '<h2>'+usedHtml([p.category,p.model].filter(Boolean).join(' '))+'</h2>'+
       '<div class="used-detail used-variant">'+usedHtml([p.capacity,p.color].filter(Boolean).join(' · '))+'</div>'+
